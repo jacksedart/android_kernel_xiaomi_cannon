@@ -651,6 +651,11 @@ emit_clear:
 				break;
 			}
 			break;
+		/*
+		 * BPF_ST NOSPEC (speculation barrier)
+		 */
+		case BPF_ST | BPF_NOSPEC:
+			break;
 
 		/*
 		 * BPF_ST(X)
