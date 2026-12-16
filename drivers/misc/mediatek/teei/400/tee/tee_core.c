@@ -58,6 +58,7 @@ static struct tee_context *teedev_open(struct tee_device *teedev)
 		goto err;
 	}
 
+	mutex_init(&ctx->mutex);
 	ctx->teedev = teedev;
 	INIT_LIST_HEAD(&ctx->list_shm);
 	rc = teedev->desc->ops->open(ctx);
@@ -117,8 +118,6 @@ static int tee_open(struct inode *inode, struct file *filp)
 	ctx = teedev_open(container_of(inode->i_cdev, struct tee_device, cdev));
 	if (IS_ERR(ctx))
 		return PTR_ERR(ctx);
-
-	mutex_init(&ctx->mutex);
 
 	filp->private_data = ctx;
 	return 0;
