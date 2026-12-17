@@ -706,6 +706,7 @@ static int dm_bow_ctr(struct dm_target *ti, unsigned int argc, char **argv)
 		return -ENOMEM;
 	}
 
+	mutex_init(&bc->ranges_lock);
 	ti->num_flush_bios = 1;
 	ti->num_discard_bios = 1;
 	ti->num_write_same_bios = 1;
@@ -729,6 +730,7 @@ static int dm_bow_ctr(struct dm_target *ti, unsigned int argc, char **argv)
 	bc->log_sector = kzalloc(bc->block_size, GFP_KERNEL);
 	if (!bc->log_sector) {
 		ti->error = "Cannot allocate log sector";
+		ret = -ENOMEM;
 		goto bad;
 	}
 
@@ -741,7 +743,6 @@ static int dm_bow_ctr(struct dm_target *ti, unsigned int argc, char **argv)
 		goto bad;
 	}
 
-	mutex_init(&bc->ranges_lock);
 	bc->ranges = RB_ROOT;
 	bc->bufio = dm_bufio_client_create(bc->dev->bdev, bc->block_size, 1, 0,
 					   NULL, NULL);
